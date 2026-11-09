@@ -13,6 +13,8 @@ Status: current · Owner: Arivu · Verified: 2026-12-02 against `main`
 | [`serving/`](serving) | Deployment (API, container, yazhi-api) |
 | [`strategy/`](strategy) | Multilingual scope · the name · **words decide weight** (`NAMING.md`) · market + users + model growth · story plans: `AD_*` text + worker, `YZ_*` voice, `AM_*` vision |
 | [`voice/`](voice) | Native Indic voice plan · EVA-Multilingual read · **foundations gate before training** (consent, speech seams, traced stages, pack data, normalizer gate) |
+| [`strategy/`](strategy) | Multilingual scope · the name |
+| [`paper/`](paper) | [Kutty v1 technical report](paper/TECHNICAL_REPORT_KUTTY_V1.md) — scaffolded, `⏳` slots named in its Appendix A |
 | [`reports/`](reports) | Generated eval reports (JSON) |
 
 Current state: [`../README.md`](../README.md). Repo-local skills: [`../skills/README.md`](../skills/README.md). Retired plans: [`../archives/`](../archives); the old `factory/` and `ROADMAP_JAX_SLM.md` were removed on 2026-11-21.
