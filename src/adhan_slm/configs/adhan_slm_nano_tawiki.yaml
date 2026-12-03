@@ -1,0 +1,62 @@
+# Adhan SLM — `adhan-nano` pretraining config (Tamil Wikipedia, CPU, Track A preview)
+#
+# The from-scratch research-preview run. It is NOT the ADR's 293M-token corpus
+# (that archive is not on this host); it is the 69M-character Tamil Wikipedia lead
+# corpus, which is the largest Tamil text actually present here. Its job is to
+# produce a real, honest checkpoint for the 26 Dec research preview, not to carry
+# the product.
+#
+# Corpus build (verified 2026-11-25):
+#   .venv/bin/python scripts/prepare_slm_corpus.py \
+#       --corpus <path>/tawiki_lead.jsonl \
+#       --out data/final/tawiki_full --vocab-size 12000 --seq-len 512 --backend rust
+#
+#   datasheet: 35,840 docs kept of 36,005 (0.5% dedup), 5,937,152 train tokens,
+#              125,440 val tokens, vocab 11,964, fertility 0.343 tok/akshara.
+#
+# Param count: the trainer's preflight reports ~9.4M params for this config
+# (6 layers x d_model 256, tied embeddings, vocab 11,964). That is smaller than the
+# 31,964-vocab nano's 14.5M, because the tied embedding shrinks with the vocab.
+#
+# Throughput (MEASURED on this host, 2026-11-25): ~2,400 tok/s on 8 cores
+#   (i7-1185G7, bfloat16, XLA:CPU). The 6-9k tok/s figure in adhan_slm_nano_ta.yaml
+#   assumes 12 cores; this box has 8 and measures 2.4k. Every ETA below uses 2.4k.
+#
+# Sanity-gate the wiring first (~6 min on this host):
+#   .venv/bin/adhan train --config src/adhan_slm/configs/adhan_slm_nano_tawiki.yaml --overfit-batch
+#
+# Run:
+#   .venv/bin/adhan train --config src/adhan_slm/configs/adhan_slm_nano_tawiki.yaml
+
+experiment: adhan-nano-tawiki
+run_name: null
+mlflow_uri: sqlite:///mlflow.db
+checkpoint_dir: checkpoints/adhan-nano-tawiki
+
+model:
+  size: nano              # 6 layers x d_model 256 — the shippable tier
+  vocab_size: 11964       # must equal the shard dir's vocab.json (trainer re-derives it)
+  max_seq_len: 512        # must match the shard manifest's seq_len
+  use_boundary_emb: false
+  use_tinai: false
+  dtype: bfloat16         # ~1.5x faster than fp32 on XLA:CPU (measured)
+
+train:
+  batch_size: 8           # micro-batch
+  grad_accum_steps: 8     # effective batch 64 -> 32,768 tokens per optimizer update
+  learning_rate: 6.0e-4
+  warmup_steps: 50
+  # 5,937,152 tokens / 32,768 tokens per update = 181 updates per epoch.
+  # 360 = two epochs (~11.9M tokens). At 2,400 tok/s that is ~82 min.
+  max_steps: 360
+  weight_decay: 0.1
+  seed: 0
+  log_every: 10
+  eval_every: 50
+  checkpoint_every: 50
+  keep_checkpoints: 3
+
+data:
+  version: adhan-corpus-tawiki
+  shards: data/final/tawiki_full/
+  seq_packing: true

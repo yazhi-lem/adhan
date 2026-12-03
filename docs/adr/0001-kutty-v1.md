@@ -4,7 +4,7 @@
 **Date:** 2026-11-03
 **Decider:** Founder · **Drafters:** Adhan DRI
 **Supersedes:** the undecided "from scratch vs fine-tune" question open since 6 Oct
-**Related:** `factory/NEXT.md` N2 · `factory/RUNWAY.md` §6 · `docs/reviews/2026-11-03-battle-plan.md` §3
+**Related:** `docs/README.md` · `docs/behaviour/CAPABILITIES.md` · `docs/reviews/2026-11-03-battle-plan.md` §3
 
 ---
 
@@ -15,13 +15,13 @@ Kutty v1 is due **26 Dec 2026 (53 days)**. The facts that constrain the decision
 | Fact | Value | Source |
 |---|---|---|
 | Best from-scratch checkpoint | `adhan-nano`, 14.5M params, Stage 1b step 4,881, val **1.820 bits/akshara** | `docs/reports/eval_report_nano_stage1b.json` |
-| Stage 1b generation quality | short Tamil is not coherent; no SFT run yet | `factory/CURRENT.md` §1 |
+| Stage 1b generation quality | short Tamil is not coherent; no SFT run yet | `docs/behaviour/CAPABILITIES.md` |
 | Tokenizer A/B | Swaram **loses** to a Tamil-trained SentencePiece BPE: 0.527 vs 0.346 tok/akshara (1.52× more tokens) | `docs/reports/ab_swaram_vs_bpe.md` |
 | Morphology gate G3 | boundary agreement 5.6–24.2%, gate ≥ 30% | `docs/tokenizer/TOKENIZER_BENCHMARK_V2.md` |
-| GPU | none; CPU host sustains ~2,000 tok/s | `factory/CURRENT.md` §3, B3 |
+| GPU | none; CPU host sustains ~2,000 tok/s | `docs/training/CPU_TRAINING.md` |
 | SFT data | ~11.2k examples (Sangam 9,961 + grounded QA 1,271), never trained | `data/final/sft_*/stats.json` |
-| Export | ONNX/quantize still target the removed HF pipeline | `factory/CURRENT.md` B2 |
-| Public claim | yazhi.dev says "7B-parameter · 22+ Indian languages" — false | `factory/CURRENT.md` B5 |
+| Export | ONNX/quantize still target the removed HF pipeline | `docs/serving/DEPLOYMENT.md` |
+| Public claim | yazhi.dev says "7B-parameter · 22+ Indian languages" — false | `docs/strategy/ADHAN_STORY.md` |
 
 The from-scratch thesis still has one untested claim: that *akshara-native tokens produce a
 better Tamil model at equal compute*, independent of raw compression. That is `N14b`.
@@ -49,7 +49,7 @@ research artifact.**
 5. **Tokenizer for Kutty v1:** the chosen base's tokenizer. Swaram is used in Kutty v1
    **only if** N14b shows ≥ 10% lower held-out bits/akshara at equal compute. A tokenizer
    swap after training starts invalidates the run.
-6. **Go/no-go bar:** the ship bars in `factory/RUNWAY.md` §6. If they are missed, use the
+6. **Go/no-go bar:** the ship bars in `docs/behaviour/CAPABILITIES.md`. If they are missed, use the
    cut list — last resort is a **research preview** (tokenizer + base checkpoint + model
    card), not a lower quality gate.
 

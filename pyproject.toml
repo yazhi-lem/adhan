@@ -88,7 +88,11 @@ muril = [
 serving = [
     "fastapi>=0.100.0",
     "uvicorn>=0.22.0",
+    # starlette's TestClient needs httpx2 on current releases; httpx is kept for
+    # older starlette pins. Without httpx2, `tests/integration/api_inference_tests.py`
+    # fails at import and the whole suite refuses to collect on a fresh install.
     "httpx>=0.24.0",
+    "httpx2>=2.0.0",
 ]
 dev = [
     "pytest>=7.4.0",

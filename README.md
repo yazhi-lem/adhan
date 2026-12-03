@@ -2,7 +2,7 @@
 
 Tamil-first SLM: data, tokenization, training and evaluation.
 
-Plan and status live in [`factory/`](./factory): [`CURRENT`](./factory/CURRENT.md) · [`NEXT`](./factory/NEXT.md) · [`RUNWAY`](./factory/RUNWAY.md). Retired docs are summarised in [`archives/`](./archives).
+Current state and the docs map live in [`docs/README.md`](./docs/README.md). Retired plans are summarised in [`archives/`](./archives); the old `factory/` status files were removed on 2026-11-21.
 
 Adhan is a **from-scratch, pure-Tamil small language model**. The akshara (உயிர்–மெய் / *swaram*) is the atomic
 token, the modelling is agglutination-aware, training runs on JAX/Flax with MLflow tracking, and the target is a
@@ -10,7 +10,7 @@ light, edge-deployable model. The Swaram tokenizer removes the "Tamil token tax"
 spends **4.21×** the tokens on the same Tamil text ([`docs/tokenizer/TOKEN_TAX_BENCHMARK_V3.md`](docs/tokenizer/TOKEN_TAX_BENCHMARK_V3.md),
 [`docs/tokenizer/WHITEPAPER_SWARAM.md`](docs/tokenizer/WHITEPAPER_SWARAM.md)).
 
-- **Roadmap:** [`docs/ROADMAP_JAX_SLM.md`](docs/ROADMAP_JAX_SLM.md) · **Capabilities and ship bars:** [`docs/behaviour/CAPABILITIES.md`](docs/behaviour/CAPABILITIES.md)
+- **Status and doc map:** [`docs/README.md`](docs/README.md) · **Capabilities and ship bars:** [`docs/behaviour/CAPABILITIES.md`](docs/behaviour/CAPABILITIES.md)
 - **Architecture:** [`docs/architecture/ARCHITECTURE_SWARAM_SLM.md`](docs/architecture/ARCHITECTURE_SWARAM_SLM.md) · **Commands:** [`docs/DEV.md`](docs/DEV.md)
 - **No GPU required:** [`docs/training/CPU_TRAINING.md`](docs/training/CPU_TRAINING.md) · free T4: [`docs/training/COLAB_T4.md`](docs/training/COLAB_T4.md)
 - **Languages:** [`lang/README.md`](lang/README.md) (Tamil flagship, English bridge, Dravidian and Indo-Aryan next)

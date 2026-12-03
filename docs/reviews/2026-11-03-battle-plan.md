@@ -74,7 +74,7 @@ risk, not a virtue.
 - The **test suite is real**: 124 passing tests, round-trip, resume, KV-cache, sharding.
 - The **tokenizer engineering is genuinely nice**: 100% lossless, byte fallback, Rust
   backend, 2.5 Mchar/s.
-- The **docs-as-engineering** discipline (`factory/`, ADRs, gates) is mature beyond the
+- The **docs-as-engineering** discipline (ADRs, gates, doc indexes) is mature beyond the
   code's maturity.
 - The **honesty in the whitepaper** about limitations. Keep that instinct.
 
@@ -162,7 +162,7 @@ Write the ADR the roadmap has been dodging:
 ### Phase 5 — Process hygiene (continuous)
 
 - **One branch per PR**, delete on merge. 29 → <10.
-- **Single source of truth**: `factory/CURRENT.md`. Retire everything else.
+- **Single source of truth**: the repo README and `docs/README.md`. Retire everything else.
 - **One decision log.** Any decision open > 1 week gets a default and a named decider.
 - **Every perf change ships with a correctness test first.** `remat` is the cautionary tale.
 

@@ -1,15 +1,18 @@
 # docs/
 
+Status: current · Owner: Arivu · Verified: 2026-12-02 against `main`
+
 | Folder | What's in it |
 |---|---|
-| [`./`](.) | [`ROADMAP_JAX_SLM.md`](ROADMAP_JAX_SLM.md) (thesis, tiers, phases) · [`DEV.md`](DEV.md) (command sequence) |
+| [`./`](.) | [`DEV.md`](DEV.md) (command sequence) · [`BENCHMARK_RELEASE_CHECKLIST.md`](BENCHMARK_RELEASE_CHECKLIST.md) · [`EVAL_CORPUS.md`](EVAL_CORPUS.md) · [`REPRODUCE_BENCHMARK.md`](REPRODUCE_BENCHMARK.md) · [`TOKENIZER_BENCH.md`](TOKENIZER_BENCH.md) |
 | [`architecture/`](architecture) | Swaram SLM design · tiṇai conditioning · Yazh foundation |
 | [`tokenizer/`](tokenizer) | Whitepaper · **canonical token-tax table (V3)** · tokenizer benchmarks V2/V3 |
 | [`corpus/`](corpus) | Expansion v1/v2 · digital libraries · corpus health · purity + mixture weighting · Sangam ingest |
 | [`training/`](training) | Continued pretraining (Stage 1b, gates) · CPU training · free Colab T4 |
 | [`behaviour/`](behaviour) | Capabilities + ship bars · response protocol v0 · reasoning protocol · eval harness · Aram safety harness |
 | [`serving/`](serving) | Deployment (API, container, yazhi-api) |
-| [`strategy/`](strategy) | Multilingual scope · the name |
+| [`strategy/`](strategy) | Multilingual scope · the name · **words decide weight** (`NAMING.md`) · market + users + model growth · story plans: `AD_*` text + worker, `YZ_*` voice, `AM_*` vision |
+| [`voice/`](voice) | Native Indic voice plan · EVA-Multilingual read · **foundations gate before training** (consent, speech seams, traced stages, pack data, normalizer gate) |
 | [`reports/`](reports) | Generated eval reports (JSON) |
 
-Live plan: [`../factory/`](../factory). Retired docs: [`../archives/`](../archives).
+Current state: [`../README.md`](../README.md). Repo-local skills: [`../skills/README.md`](../skills/README.md). Retired plans: [`../archives/`](../archives); the old `factory/` and `ROADMAP_JAX_SLM.md` were removed on 2026-11-21.
