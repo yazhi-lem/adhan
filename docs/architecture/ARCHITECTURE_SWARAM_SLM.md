@@ -6,7 +6,7 @@
 
 This document specifies the design of Adhan's from-scratch Tamil small language
 model: the **swaram tokenizer**, the **agglutination-aware model**, and the
-**JAX/Flax + MLflow** training stack. It complements `docs/ROADMAP_JAX_SLM.md`.
+**JAX/Flax + MLflow** training stack. It complements the status and doc map in `docs/README.md`.
 
 ---
 
@@ -173,7 +173,7 @@ See `docs/behaviour/EVAL_TAMIL.md` (Phase 4) and MLflow evaluation runs for the 
 
 Export → INT8 → INT4 weight-only → benchmark on a Raspberry Pi 5 / reference phone. Launch target: **INT4 nano
 ≤ 30 MB, > 10 tok/s on-device, fully offline**. The export scripts predate the JAX model and are being reworked
-(`factory/NEXT.md` N9).
+(see `docs/README.md` for current status).
 
 ## 7. Integration with yazhi-api (deployment)
 

@@ -2,7 +2,7 @@
 
 The evaluation harness lives in `src/adhan_slm/eval/` and is driven by one entrypoint,
 `adhan_slm.eval.run_eval`. It produces a single JSON report combining every
-Tamil-specific probe the roadmap (docs/ROADMAP_JAX_SLM.md §Phase 3–4) defines. Each probe
+Tamil-specific probe the current plan defines (see `docs/README.md`). Each probe
 **degrades gracefully**: sections that need open-tamil or a trained checkpoint are
 reported as `skipped` with a reason rather than crashing, so the same command works in
 a minimal environment and gets richer as dependencies and artifacts appear.

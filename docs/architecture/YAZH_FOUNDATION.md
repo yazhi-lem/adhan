@@ -58,7 +58,7 @@ Both are lossless (round-trip verified) and closed-vocabulary at the base layer.
 ## 4. Foundational-model launch target
 `adhan-nano` v0.1 — **kid-level Tamil** (basic reading, speaking, comprehension),
 shipped light (INT4 ≤ 30 MB, on-device) and served via `yazhi-api`. See
-`docs/ROADMAP_JAX_SLM.md`.
+`docs/README.md`.
 
 ## 5. Setup
 ```bash

@@ -136,7 +136,7 @@ silently, and the two would drift.
 - The legacy PyTorch fine-tuning pipeline (Gemma LoRA, XLM-RoBERTa MLM,
   sangam_gpt, sentiment fine-tuning) has been removed — the project now
   stands on the from-scratch JAX SLM plus this Phase 2 data-collection
-  pipeline only. See `docs/ROADMAP_JAX_SLM.md` §0 for the rationale.
+  pipeline only. See `docs/README.md` and `docs/behaviour/CAPABILITIES.md` for the rationale.
 - `scripts/export_onnx.py` / `scripts/quantize_model.py` still exist but are
   written against HF/transformers model dirs from the removed pipeline; they
   need reworking for the JAX SLM before they're usable again.
