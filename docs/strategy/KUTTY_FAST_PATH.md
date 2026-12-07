@@ -1,5 +1,11 @@
 # Kutty v1: the fast path to a minimal sovereign Tamil model
 
+> **Superseded 2026-11-09.** The Kutty track (Qwen3-1.7B fine-tune) is dropped in favour
+> of [Adhan Fusion](ADHAN_FUSION.md): the vocabulary is the Tamil alphabet and merges are
+> learned inside the model, so there is no foreign checkpoint and no tokenizer artifact.
+> The measurements below (4.16x token reduction, embedding cost, free-GPU options) still
+> hold and are reused there.
+
 **2026-11-09.** The blocker in `factory/CURRENT.md` is not ideas, it is compute: no GPU on
 `yazhi-one`, K1–K3 all need one. This note collects the levers that make the 26 Dec target
 survivable *without* a GPU cluster, ordered by measured effect per hour spent. Every number

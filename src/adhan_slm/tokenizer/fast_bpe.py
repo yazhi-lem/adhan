@@ -112,6 +112,14 @@ class AksharaBPE:
     def unk_id(self) -> int:
         return self._unk
 
+    def aksharas(self, text: str) -> List[str]:
+        """Layer A only: the aksharas of ``text``, space rendered as the word mark.
+
+        Same contract as ``SwaramTokenizer.aksharas`` so the Fusion front end can
+        build block targets from either path without branching.
+        """
+        return [WORD_MARK if a == " " else a for a in self._segment(text)]
+
     def tokenize(self, text: str) -> List[str]:
         return self._tok.encode(text, add_special_tokens=False).tokens
 
