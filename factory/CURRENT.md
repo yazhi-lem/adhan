@@ -30,7 +30,7 @@ reporting. Those recipes landed as Adhan tooling on 5 Nov (see §2 and §7).
 
 | Workstream | RAG | Fact (source) | Next checkpoint |
 |---|---|---|---|
-| Base decision | 🟢 | **Qwen3-1.7B-Base student · Sarvam-M 24B teacher · Sarvam-1 rejected** (`docs/reports/base_decision_2026-11-03.md`) | Bake-off result K1 |
+| Base decision | 🟢 | **Qwen3-1.7B-Base student · Sarvam-M 24B teacher · Sarvam-1 rejected** (`docs/reports/base_decision_2026-11-03.md`). Fast path recorded: v4 tokenizer makes the same Tamil cost 4.16x fewer tokens (SFT v0 = 1.67M tokens, 51 steps/epoch at 8x4096) and embedding surgery frees 245.7M params (`docs/strategy/KUTTY_FAST_PATH.md`) | Bake-off result K1; retokenize to v4 first |
 | Base bake-off | 🟡 | Preliminary CPU smoke: Qwen3-1.7B XNLI **42.0%** (n=50), IndicQA **EM 0.140/F1 0.192** (n=50); 4B/full-GPU run pending (`docs/reports/base_bakeoff_qwen3.md`) | K1 full run, due 5 Nov |
 | Tokenizer bench | 🟢 | Frozen 3-register corpus (1,500 licensed sentences: Thirukkural + Kalithokai PD, Tamil Wikipedia CC BY-SA, Tanglish-185k @`927f5b4` CC-BY-4.0). Tokens/akshara: **Swaram-v4-64k 0.286** / **v4-32k 0.317** < Agaram 0.364 < Sarvam-1 0.505 < Swaram-v3 0.564 < Sarvam-M 0.602 < Qwen3 1.346; **aksharas split 0.0%** for v4 vs Agaram 7.1% and Qwen3 89.1% (`docs/reports/tokenizer_bench_results.md`, `swaram_v4_tokenizer_2026-11-09.md`) | Freeze v4-32k as the Kutty tokenizer (embeds at nano scale); quote the sample rule |
 | SFT v0 | ⚪ | Data ready: Sangam 9,961 train / 1,303 val / 1,146 test, zero poem overlap; grounded QA 971/124/182. No Qwen3 SFT run yet | K2, due 10 Nov |
