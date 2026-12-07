@@ -1,5 +1,11 @@
 # NEXT — adhan · iteration 3 · 2026-11-03 → 2026-11-17
 
+> **Re-scoped 2026-11-09 (Adhan Fusion).** K1–K4 describe the Kutty track and are
+> superseded by the Fusion plan's steps 1–4 (shards, 15M CPU smoke, Level-B ablation,
+> block-head vs fixed-block ablation) in `docs/strategy/ADHAN_FUSION.md`. K5–K9 are
+> paused until those ablations report; K6 (Tanglish freeze) is already done and K10
+> (research track) continues. The table below is the historical record.
+
 > **Execution reset.** The base question is closed: Qwen3-1.7B-Base is the product
 > student, Sarvam-M 24B is the teacher, Sarvam-1 is rejected for its non-commercial
 > licence, and Adhan-nano stays a research artifact. This iteration is only the path to
