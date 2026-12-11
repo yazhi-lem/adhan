@@ -46,6 +46,25 @@ python -m adhan_slm.data.contamination scan \
 After `pip install -e .` the same two tools are the console scripts `adhan-dedup` and
 `adhan-decontaminate`. Record the removed-doc counts in the shard `datasheet.json`.
 
+### 2c) Purity gates (before any release or shard claim)
+
+```bash
+adhan-purity model checkpoints/adhan-fusion          # P1: no borrowed tokenizer
+adhan-purity segment data/eval/tamil_1k.txt          # P2: 0 split aksharas, 0 unk
+adhan-purity datasheet data/final/<run>/datasheet.json --strict
+#   strict P4 requires: documents, duplicates_removed, leaks_removed, pii_removed,
+#                       benchmarks, sources[{name, licence, sha256}]
+adhan-purity all --model ... --datasheet ... --vocab ... --samples ...
+```
+
+Exit code is 0 only when every requested gate passes. Tests: `tests/test_purity_gates.py`.
+
+### 2d) Document-boundary masking
+
+Packed windows concatenate documents. Set `train.document_masking: true` in the training
+config to derive segment ids from `<bos>` and block cross-document attention. Default is
+`false` (existing runs unchanged). Verified by `tests/test_document_masking.py`.
+
 ## 3) Freeze tokenizer + pack shards
 
 ```bash

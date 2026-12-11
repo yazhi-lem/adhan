@@ -145,6 +145,29 @@ def _frozen_vocab_size(cfg: dict):
     return len(json.loads(vocab_json.read_text(encoding="utf-8")))
 
 
+def _bos_id(cfg: dict):
+    """The ``<bos>`` id from the shard's frozen vocab.json, or None."""
+    import json
+
+    shards = cfg.get("data", {}).get("shards")
+    if not shards:
+        return None
+    shard_dir = _resolve(shards)
+    vocab_json = (shard_dir / "vocab.json") if shard_dir.is_dir() else None
+    if vocab_json is None or not vocab_json.exists():
+        return None
+    vocab = json.loads(vocab_json.read_text(encoding="utf-8"))
+    return vocab.get("<bos>")
+
+
+def _doc_segments(tokens, bos_id: int):
+    """Document segment ids for a packed token batch (see data.packing)."""
+    import jax.numpy as jnp
+
+    is_bos = (tokens == bos_id).astype(jnp.int32)
+    return jnp.maximum(jnp.cumsum(is_bos, axis=1) - 1, 0)
+
+
 def _val_iterator(cfg: dict, batch_size: int):
     """One-pass validation loader over ``val.bin`` if present, else None."""
     from adhan_slm.data import PackedDataset
@@ -342,12 +365,21 @@ def train(
     dp_enabled = shard_info.enabled
     dp_axis = shard_info.axis_names[0]
 
+    document_masking = bool(tcfg.get("document_masking", False))
+    bos_id = _bos_id(cfg) if document_masking else None
+    if document_masking and bos_id is None:
+        logger.warning("train.document_masking set but no <bos> in vocab.json; ignoring")
+        document_masking = False
+
     def loss_fn(params, batch, rng):
+        inputs = batch[:, :-1]
+        seg = _doc_segments(inputs, bos_id) if document_masking else None
         logits = model.apply(
             {"params": params},
-            batch[:, :-1],
+            inputs,
             deterministic=False,
             rngs={"dropout": rng},
+            segment_ids=seg,
         )
         targets = batch[:, 1:]
         ll = optax.softmax_cross_entropy_with_integer_labels(logits, targets)
@@ -355,7 +387,9 @@ def train(
         return all_reduce_mean(ll.mean(), axis_name=dp_axis, enabled=dp_enabled)
 
     def eval_loss_fn(params, batch):
-        logits = model.apply({"params": params}, batch[:, :-1], deterministic=True)
+        inputs = batch[:, :-1]
+        seg = _doc_segments(inputs, bos_id) if document_masking else None
+        logits = model.apply({"params": params}, inputs, deterministic=True, segment_ids=seg)
         targets = batch[:, 1:]
         ll = optax.softmax_cross_entropy_with_integer_labels(logits, targets)
         return all_reduce_mean(ll.mean(), axis_name=dp_axis, enabled=dp_enabled)

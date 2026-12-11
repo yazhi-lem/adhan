@@ -61,6 +61,24 @@ def tokens_from_documents(
             yield tid
 
 
+def segment_ids_from_tokens(tokens, bos_id: int):
+    """Per-token document segment ids from a ``<bos>`` marker.
+
+    A packed window may contain the tail of one document and the head of the
+    next. ``segment_ids`` lets the model mask attention across that boundary.
+    Tokens before the first BOS are segment 0; every BOS starts a new segment.
+    Works on 1-D or batched 2-D arrays and returns the same shape.
+    """
+    import numpy as np
+
+    arr = np.asarray(tokens)
+    is_bos = (arr == bos_id).astype(np.int32)
+    # Tokens before the first BOS are the tail of a previous document (0);
+    # every BOS starts a new segment. Subtracting the first flag keeps the ids
+    # 0-based whether or not the window starts on a document boundary.
+    return np.cumsum(is_bos, axis=-1) - is_bos[..., :1]
+
+
 def pack_stream(token_ids: Iterable[int], seq_len: int) -> Iterator[List[int]]:
     """Slice a flat id stream into full ``seq_len``-length windows (drop remainder)."""
     if seq_len < 2:

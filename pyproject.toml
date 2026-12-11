@@ -44,6 +44,8 @@ adhan-dedup = "adhan_slm.data.minhash_dedup:_cli"
 adhan-decontaminate = "adhan_slm.data.contamination:_cli"
 # Chat CLI with the crisis-resource footer; needs the [jax] extra to generate.
 adhan-chat = "adhan_slm.chat_cli:main"
+# Purity gates: no foreign tokenizer, no split aksharas, licensed/accounted data.
+adhan-purity = "adhan_slm.purity:main"
 
 [project.optional-dependencies]
 # Default JAX stack: CPU wheels. This is what `pip install -e ".[jax]"` gives you,
