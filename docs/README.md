@@ -14,6 +14,8 @@ Status: current · Owner: Arivu · Verified: 2026-12-02 against `main`
 | [`strategy/`](strategy) | Multilingual scope · the name · **words decide weight** (`NAMING.md`) · market + users + model growth · story plans: `AD_*` text + worker, `YZ_*` voice, `AM_*` vision |
 | [`voice/`](voice) | Native Indic voice plan · EVA-Multilingual read · **foundations gate before training** (consent, speech seams, traced stages, pack data, normalizer gate) |
 | [`strategy/`](strategy) | Multilingual scope · the name |
+| [`strategy/`](strategy) | Multilingual scope · the name · Adhan Fusion · Kutty fast path · [pure & fast E2E](strategy/PURE_AND_FAST_E2E.md) · [gap analysis](strategy/GAP_ANALYSIS_2026-12.md) · [kavithai & katha](strategy/CREATIVE_TAMIL_KAVITHAI_KATHA.md) |
+| [`research/`](research) | [Open-source Tamil/Indic radar, 30 projects + 3 deep-dives + plan review](research/OPEN_SOURCE_RADAR_2026-12.md) |
 | [`paper/`](paper) | [Kutty v1 technical report](paper/TECHNICAL_REPORT_KUTTY_V1.md) — scaffolded, `⏳` slots named in its Appendix A |
 | [`reports/`](reports) | Generated eval reports (JSON) |
 

@@ -15,7 +15,8 @@ not against aspirations. The one-line version:
 | axis | capability we actually ship | not this |
 |---|---|---|
 | **Conversational** | multi-turn Tamil dialogue in two registers (written/formal and spoken/colloquial), context retention, code-switch tolerance, explicit refusal | open-ended chat that knows everything |
-| **Sangam** | explain a verse in modern Tamil, identify tiṇai/kalam/uripporul/karupporul, cite work + poem + verse, answer questions about a given verse | generating new classical poetry |
+| **Sangam** | explain a verse in modern Tamil, identify tiṇai/kalam/uripporul/karupporul, cite work + poem + verse, answer questions about a given verse | closed-book literary history |
+| **Creative** *(planned, L0–L5)* | write free-verse kavithai and metrical verse (venpā/āsiriyappā), and katha with a plan→scene→prose pipeline; revise to a constraint | "writes like a great poet" — the human rubric in [`../strategy/CREATIVE_TAMIL_KAVITHAI_KATHA.md`](../strategy/CREATIVE_TAMIL_KAVITHAI_KATHA.md) decides, not a metre check alone |
 | **QA** | answer from *retrieved* Tamil sources with a citation span; say "தகவல் இல்லை" when the source does not contain it | closed-book encyclopedic recall |
 | **Reasoning** | 1–3 step curriculum reasoning (math/science word problems), arithmetic via tool, answer verifiable | multi-hop open-world reasoning |
 | **Thinking** | an optional, visible Tamil reasoning trace (`சிந்தனை:`) that measurably improves answer accuracy; token budget controlled | long hidden monologue that looks smart |
