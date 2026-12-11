@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-08",
+  "kind": "fusion-wiring-smoke",
+  "status": "passed-with-two-bugs-fixed",
+  "note": "This is NOT the PF-1 kill-criterion run (10M aksharas, ablation matrix). It is the first real CPU run: it proves the loop learns and exposes dead-gate/apply bugs.",
+  "shards": {
+    "path": "data/final/fusion_smoke_2m",
+    "chars": 2001356,
+    "tokenizer": "data/final/swaram_v4e_32k_nano",
+    "seq_len_blocks": 64,
+    "max_block": 8,
+    "alphabet_rows": 419,
+    "train_rows": 6242,
+    "val_rows": 160,
+    "train_blocks": 399481,
+    "build_seconds": 7
+  },
+  "model": {
+    "config": "FusionLMConfig.smoke()",
+    "approx_params": 15096192,
+    "actual_params": 15131822,
+    "dtype": "float32",
+    "device": "cpu"
+  },
+  "train": {
+    "steps": 400,
+    "batch": 4,
+    "seq_len": 64,
+    "blocks_seen": 100800,
+    "seconds": 90,
+    "blocks_per_second": 1120
+  },
+  "results": {
+    "initial_uniform_bits_per_akshara": 8.711,
+    "final_train_bits_per_akshara": 5.888,
+    "final_val_bits_per_akshara": 5.962,
+    "final_train_akshara_ce": 4.081,
+    "final_val_akshara_ce": 4.132,
+    "val_length_ce": 1.762,
+    "stage1b_baseline_bits_per_akshara": 1.820,
+    "baseline_note": "Stage 1b is a different corpus/scale (293M-token archive, 100M tokens trained); it is a target, not a like-for-like comparison."
+  },
+  "decode": {
+    "steps": 8,
+    "blocks": 8,
+    "aksharas_per_second": 0.9,
+    "cause": "no KV cache and a growing sequence shape -> XLA recompiles each step. F5 (decode) is not met; this is expected on the smoke path."
+  },
+  "bugs_found_and_fixed": [
+    {
+      "id": "dead-zero-gate",
+      "file": "src/adhan_slm/model/fusion.py",
+      "symptom": "loss stuck at 8.711 bits/akshara (uniform over 419) for 300 steps",
+      "cause": "FusionFrontend returned a*gate_a + b*gate_b with gate_a=0; dL/da = dL/dx*gate_a = 0, so Level A could never learn",
+      "fix": "Level A is always active; Level B enters as a residual with gate_b=0 (the ablation unit)"
+    },
+    {
+      "id": "params-apply-scope",
+      "file": "src/adhan_slm/model/fusion_lm.py",
+      "symptom": "cpu_bench crashed: ApplyScopeInvalidVariablesTypeError",
+      "cause": "decode_blocks called model.apply(params) instead of {\"params\": params}",
+      "fix": "wrap the param tree; load_params now strips the saved 'params/' prefix"
+    },
+    {
+      "id": "decode-append-shape",
+      "file": "src/adhan_slm/model/fusion_lm.py",
+      "symptom": "Cannot concatenate arrays with different dimensions (1,2) vs (1,1,1)",
+      "cause": "decode append used value[None] for 2-D values but not for block_len",
+      "fix": "append every value as [1, 1, ...]"
+    }
+  ],
+  "next": [
+    "Build 10M-akshara shards and run E0/E1 (Level B off/on) with the kill criterion",
+    "Add a KV cache + fixed-shape decode before quoting aksharas/s",
+    "Run the 1,329-Kural prosody kernel over generated verse once a checkpoint can write one"
+  ]
+}

@@ -7,9 +7,9 @@ fine-tune of anybody's checkpoint and it has no tokenizer artifact to freeze.
 ## The one-sentence design
 
 **A merge is a decision the model should make, not a table it obeys.** The model's
-vocabulary is the Tamil alphabet (417 rows); the "token" is a *block* of 1–8 aksharas
-computed by a small akshara encoder inside the stack, trained on boundaries that Swaram v4
-already gives us for free.
+vocabulary is the Tamil alphabet (**419 embedding rows**: 0 = unk/pad, 1–417 = the closed
+alphabet, 418 = EOS); the "token" is a *block* of 1–8 aksharas computed by a small akshara
+encoder inside the stack, trained on boundaries that Swaram v4 already gives us for free.
 
 Three consequences, all structural rather than hoped for:
 
@@ -17,10 +17,11 @@ Three consequences, all structural rather than hoped for:
    A later, better segmentation changes training targets — it does not invalidate a
    checkpoint or an embedding matrix.
 2. **No akshara is ever split, and no Tamil word is ever `<unk>`.** The alphabet is closed
-   (322 aksharas + word mark + 94 printable ASCII + `<unk>`), and the model *emits*
-   aksharas, so the 0.0%-split property we measured becomes a property of the architecture.
-3. **The parameter budget goes to the trunk.** 417 × `d_model` at `d_model=256` is 107,008
-   parameters for the entire vocabulary — 1/76 of Swaram v4-32k's embedding and 1/363 of
+   (417 symbols: 322 Tamil aksharas + word mark + 94 printable ASCII), and the model
+   *emits* aksharas, so the 0.0%-split property we measured becomes a property of the
+   architecture.
+3. **The parameter budget goes to the trunk.** 419 × `d_model` at `d_model=256` is **107,264**
+   parameters for the entire vocabulary — 1/76 of Swaram v4-32k's embedding and 1/362 of
    Qwen3's 151,936-row matrix. A 1.7B-parameter model built this way has ~1.4B parameters
    doing language work, not lookup.
 
@@ -55,7 +56,7 @@ text ──▶ segment (common.scripts)        ← ours, 0.0% split, NFC, lossle
       heads: next akshara (tied to the alphabet) · block length (1..8) · boundary aux
 ```
 
-- **Level A** (`model/fusion.py:LevelA`): an akshara embedding of 417 rows, a slot
+- **Level A** (`model/fusion.py:LevelA`): an akshara embedding of 419 rows, a slot
   positional embedding (≤8), and one attention layer *inside* the block, pooled to a single
   block vector. Block-local attention means a block is a syllable group: it cannot see the
   next block, so the front end is causal for free.
@@ -75,13 +76,13 @@ text ──▶ segment (common.scripts)        ← ours, 0.0% split, NFC, lossle
 
 | | Adhan Fusion | Swaram v4-32k | Qwen3-1.7B |
 |---|---:|---:|---:|
-| Vocabulary rows | **418** | 31,959 | 151,936 |
-| Embedding params (`d=256`) | **0.107M** | 8.18M | 38.90M |
+| Vocabulary rows | **419** | 31,959 | 151,936 |
+| Embedding params (`d=256`) | **0.107M** (107,264) | 8.18M | 38.90M |
 | Tokens per akshara | block-length head (≈0.5) | 0.317 | 1.346 |
 | Akshara fragmentation | impossible | 0.0% measured | 89.1% |
 
 Trunk compute matches a subword model because the trunk runs per *block*. Sequence length
-in blocks is the same as v4 tokens; the only extra work is the 417-row embedding lookup and
+in blocks is the same as v4 tokens; the only extra work is the 419-row embedding lookup and
 one attention layer over ≤8 slots (tiny, and it replaces the slot-level information a
 subword token would have baked in).
 

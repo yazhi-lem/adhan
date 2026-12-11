@@ -69,9 +69,11 @@ from adhan_slm.common.scripts import TAMIL, akshara_inventory
 WORD_MARK = "\u2581"
 _ASCII_PRINTABLE = tuple(chr(cp) for cp in range(0x21, 0x7F))
 AKSHARAS = tuple(akshara_inventory(TAMIL)) + (WORD_MARK,) + _ASCII_PRINTABLE
-#: id 0 is the unknown akshara, so the alphabet is closed and total.
+#: id 0 means "unknown or padding"; every real entry is 1..len(AKSHARAS), and a
+#: document boundary is its own id so packing can concatenate documents safely.
 UNK_AKSHARA = 0
-N_AKSHARA = len(AKSHARAS) + 1  # + unk
+EOS_AKSHARA = len(AKSHARAS) + 1
+N_AKSHARA = len(AKSHARAS) + 2  # 0 (unk/pad) + alphabet + eos
 SPECIAL_AKSHARAS = ("<pad>", "<bos>", "<eos>", "<unk>", "<mask>")
 
 #: Block length classes: 1..MAX_BLOCK aksharas (0 is padding).
@@ -194,7 +196,7 @@ def build_fusion_modules(cfg: FusionConfig):
             # its slots belong together and must not see the next block.
             qkv = nn.Dense(3 * c.d_model, name="slot_qkv")(x)
             q, k, v = jnp.split(qkv, 3, axis=-1)
-            scale = (c.d_model // 4) ** -0.5
+            scale = c.d_model**-0.5
             att = jnp.einsum("bnid,bnjd->bnij", q, k) * scale
             keep = block_mask[..., None, :].astype(jnp.bool_)  # [B, NB, 1, S]
             att = jnp.where(keep, att, jnp.finfo(att.dtype).min)
@@ -230,11 +232,17 @@ def build_fusion_modules(cfg: FusionConfig):
             return out
 
     class FusionFrontend(nn.Module):
-        """Level A + Level B, gated into the trunk with zero-initialised gates.
+        """Level A + a zero-initialised Level B residual.
 
-        Enabling fusion therefore starts from *exactly* the equivalent plain model:
-        the gates are 0 at step 0, so a checkpoint comparison is an ablation, not a
-        different initialisation.
+        Level A (akshara embedding + block-local attention) **must stay active**:
+        gating it with a zero scalar blocks the gradient into every Level-A
+        parameter (dL/da = dL/dx * gate_a), so the front end can never learn. The
+        ablation unit is Level B, which enters as a residual with ``gate_b = 0``
+        at step 0.
+
+        With ``gate_b = 0`` the front end is exactly the plain Level-A baseline; a
+        checkpoint comparison is therefore an ablation, not a different
+        initialisation.
         """
 
         cfg: FusionConfig
@@ -253,9 +261,8 @@ def build_fusion_modules(cfg: FusionConfig):
                 akshara_ids, block_mask, deterministic=deterministic
             )
             b = LevelB(self.cfg, name="level_b")(word_start, final_class, suffix_id)
-            gate_a = self.param("gate_a", nn.initializers.zeros, ())
             gate_b = self.param("gate_b", nn.initializers.zeros, ())
-            return a * gate_a + b * gate_b
+            return a + b * gate_b
 
     return FusionFrontend(cfg)
 

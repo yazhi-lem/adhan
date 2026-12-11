@@ -8,9 +8,10 @@ What these pin down:
 2. **Level A is exact about blocks.** Slots behind the mask contribute nothing, a
    single-slot block equals its akshara embedding, and attention never crosses a
    block boundary.
-3. **Zero-init gates mean "plain model".** Enabling fusion must start from exactly
-   the same function as not enabling it, or every ablation is confounded.
-4. **The vocabulary claim is arithmetic**, not vibes: 323 rows vs 31,959 / 63,959 /
+3. **Level A is active; Level B is the zero-gated ablation unit.** A zero gate on
+   Level A blocks its gradient and froze the 15M smoke at uniform loss, so only
+   Level B may start at zero.
+4. **The vocabulary claim is arithmetic**, not vibes: 419 rows vs 31,959 / 63,959 /
    151,936 at the same ``d_model``.
 5. **The v4 bridge is lossless.** Blocks derived from a Swaram v4 tokenizer cover
    every akshara of the input exactly once, so training targets cannot drift.
@@ -36,7 +37,9 @@ CORPUS = ["திருக்குறள் தமிழின் பெரு�
 
 
 def test_alphabet_is_closed_and_unknown_is_safe() -> None:
-    assert F.N_AKSHARA == len(F.AKSHARAS) + 1
+    # 0 = unk/pad, 1..417 = alphabet, 418 = EOS  -> 419 embedding rows.
+    assert F.N_AKSHARA == len(F.AKSHARAS) + 2 == 419
+    assert F.EOS_AKSHARA == len(F.AKSHARAS) + 1
     for akshara in ("அ", "ஃ", "க", "க்", "கௌ", "௦", "ழ"):
         assert 0 < F.akshara_id(akshara) <= len(F.AKSHARAS)
     assert F.akshara_id("xyz") == F.UNK_AKSHARA
@@ -136,18 +139,25 @@ def test_forward_shapes_and_determinism(tokenizer) -> None:
     assert jnp.allclose(out, again)
 
 
-def test_zero_gates_mean_the_frontend_contributes_nothing(tokenizer) -> None:
+def test_level_a_is_active_and_level_b_is_a_zero_gate(tokenizer) -> None:
+    """Level A must carry signal at init; Level B is the zero-gated ablation unit.
+
+    A zero gate on Level A would make dL/da = dL/dx * gate_a = 0 and the front end
+    could never learn (observed in the 15M smoke: loss stuck at uniform 8.71
+    bits/akshara).
+    """
     ids, mask, ws, fc, sf = _batch(tokenizer, ["திருக்குறள்"])
     front = F.build_fusion_modules(CFG)
     variables = front.init(jax.random.PRNGKey(1), ids, mask, ws, fc, sf)
-    out = front.apply(variables, ids, mask, ws, fc, sf, deterministic=True)
-    assert jnp.allclose(out, 0.0), "zero-init gates must start at exactly zero"
-    # Flip the gates and the front end must produce real signal.
-    params = dict(variables["params"]) if "params" in variables else dict(variables)
-    params["gate_a"] = jnp.array(1.0)
+    params = dict(variables["params"])
+    assert float(params["gate_b"]) == 0.0
+    out = front.apply({"params": params}, ids, mask, ws, fc, sf, deterministic=True)
+    assert float(jnp.abs(out).max()) > 0.0, "Level A must not be zero-gated"
+    assert float(jnp.std(out)) > 0.0, "Level A must carry a real block signal"
+    # Opening Level B must change the front-end output.
     params["gate_b"] = jnp.array(1.0)
     out2 = front.apply({"params": params}, ids, mask, ws, fc, sf, deterministic=True)
-    assert float(jnp.abs(out2).max()) > 0.0
+    assert not jnp.allclose(out, out2), "gate_b must gate the method-feature stream"
 
 
 def test_padding_slots_do_not_change_the_block_vector(tokenizer) -> None:
@@ -163,7 +173,6 @@ def test_padding_slots_do_not_change_the_block_vector(tokenizer) -> None:
     sf = jnp.asarray([[targets["suffix_id"][0]]])
     variables = front.init(key, ids, mask, ws, fc, sf)
     params = dict(variables["params"])
-    params["gate_a"] = jnp.array(1.0)
     params["gate_b"] = jnp.array(1.0)
     base = front.apply({"params": params}, ids, mask, ws, fc, sf, deterministic=True)
     noisy = ids + (1 - mask) * 7  # scribble over the padded slots
