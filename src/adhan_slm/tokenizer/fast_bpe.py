@@ -59,8 +59,12 @@ def _composition_merges(inventory: Sequence[str]) -> List[Tuple[str, str]]:
 
     ``கொ`` (ka + o-matra) becomes ``("க","ொ") -> கொ``; a Devanagari conjunct such
     as ``क्ष`` chains through ``("क","्") -> क्`` then ``("क्","ष") -> क्ष``.
-    Every intermediate symbol is itself an inventory akshara, so this adds no
-    vocabulary — only merge ranks.
+
+    For a normal akshara every intermediate is itself in the inventory, so this
+    adds no vocabulary. A data-driven inventory extension can carry a cluster the
+    table never had (two vowel signs in a row, ``தாா்``), whose intermediate is
+    not an akshara — ``AksharaBPE._build`` adds those intermediates to the
+    vocabulary so the chain can still run.
     """
     out: List[Tuple[str, str]] = []
     seen = set()
@@ -107,6 +111,14 @@ class AksharaBPE:
     @property
     def unk_id(self) -> int:
         return self._unk
+
+    def aksharas(self, text: str) -> List[str]:
+        """Layer A only: the aksharas of ``text``, space rendered as the word mark.
+
+        Same contract as ``SwaramTokenizer.aksharas`` so the Fusion front end can
+        build block targets from either path without branching.
+        """
+        return [WORD_MARK if a == " " else a for a in self._segment(text)]
 
     def tokenize(self, text: str) -> List[str]:
         return self._tok.encode(text, add_special_tokens=False).tokens
@@ -199,7 +211,12 @@ class AksharaBPE:
         pattern = re.compile("|".join(re.escape(a) for a in sorted(inv, key=len, reverse=True)))
 
         def to_pua(text: str) -> str:
-            text = unicodedata.normalize("NFC", text).replace(" ", WORD_MARK)
+            # Collapse whitespace before anything else. A literal newline inside
+            # the training text would otherwise become a merge pair, and
+            # merges.txt is tab-separated, one merge per line — a "\n" merge
+            # corrupts the file and silently re-ranks the Python path.
+            text = " ".join(unicodedata.normalize("NFC", text).split())
+            text = text.replace(" ", WORD_MARK)
             return pattern.sub(lambda m: pua.get(m.group(), m.group()), text)
 
         def iterator() -> Iterator[str]:
@@ -211,7 +228,9 @@ class AksharaBPE:
         specs = list(special_tokens) + (list(BYTE_TOKENS) if byte_fallback else [])
 
         tok = Tokenizer(models.BPE(unk_token="<unk>"))
-        tok.pre_tokenizer = pre_tokenizers.Split(pattern=WORD_MARK, behavior="isolated")
+        # SentencePiece convention: the word mark merges with the word that follows it,
+        # so a space never costs a token of its own (that was ~0.9 tokens per word).
+        tok.pre_tokenizer = pre_tokenizers.Split(pattern=WORD_MARK, behavior="merged_with_next")
         trainer = trainers.BpeTrainer(
             vocab_size=vocab_size,
             min_frequency=min_frequency,
@@ -325,6 +344,12 @@ class AksharaBPE:
                     vocab[t] = len(vocab)
 
         comp = _composition_merges(inventory)
+        # Intermediates of a chain that the inventory does not already contain
+        # (see the module docstring): add them, or BPE refuses to initialise.
+        for left, right in comp:
+            for token in (left, right, left + right):
+                if token not in vocab:
+                    vocab[token] = len(vocab)
         merges = comp + [m for m in learned_merges if m not in set(comp)]
         # Drop merges whose members are not in the (possibly re-ided) vocab.
         merges = [(a, b) for a, b in merges if a in vocab and b in vocab]
@@ -338,7 +363,9 @@ class AksharaBPE:
             )
         )
         tok.normalizer = normalizers.Replace(" ", WORD_MARK)
-        tok.pre_tokenizer = pre_tokenizers.Split(pattern=WORD_MARK, behavior="isolated")
+        # SentencePiece convention: the word mark merges with the word that follows it,
+        # so a space never costs a token of its own (that was ~0.9 tokens per word).
+        tok.pre_tokenizer = pre_tokenizers.Split(pattern=WORD_MARK, behavior="merged_with_next")
         tok.decoder = decoders.Sequence([decoders.ByteFallback(), decoders.Replace(WORD_MARK, " ")])
         return cls(tok, vocab, merges, inventory, script, byte_fallback)
 

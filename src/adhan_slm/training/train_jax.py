@@ -145,6 +145,29 @@ def _frozen_vocab_size(cfg: dict):
     return len(json.loads(vocab_json.read_text(encoding="utf-8")))
 
 
+def _bos_id(cfg: dict):
+    """The ``<bos>`` id from the shard's frozen vocab.json, or None."""
+    import json
+
+    shards = cfg.get("data", {}).get("shards")
+    if not shards:
+        return None
+    shard_dir = _resolve(shards)
+    vocab_json = (shard_dir / "vocab.json") if shard_dir.is_dir() else None
+    if vocab_json is None or not vocab_json.exists():
+        return None
+    vocab = json.loads(vocab_json.read_text(encoding="utf-8"))
+    return vocab.get("<bos>")
+
+
+def _doc_segments(tokens, bos_id: int):
+    """Document segment ids for a packed token batch (see data.packing)."""
+    import jax.numpy as jnp
+
+    is_bos = (tokens == bos_id).astype(jnp.int32)
+    return jnp.maximum(jnp.cumsum(is_bos, axis=1) - 1, 0)
+
+
 def _val_iterator(cfg: dict, batch_size: int):
     """One-pass validation loader over ``val.bin`` if present, else None."""
     from adhan_slm.data import PackedDataset
@@ -342,12 +365,21 @@ def train(
     dp_enabled = shard_info.enabled
     dp_axis = shard_info.axis_names[0]
 
+    document_masking = bool(tcfg.get("document_masking", False))
+    bos_id = _bos_id(cfg) if document_masking else None
+    if document_masking and bos_id is None:
+        logger.warning("train.document_masking set but no <bos> in vocab.json; ignoring")
+        document_masking = False
+
     def loss_fn(params, batch, rng):
+        inputs = batch[:, :-1]
+        seg = _doc_segments(inputs, bos_id) if document_masking else None
         logits = model.apply(
             {"params": params},
-            batch[:, :-1],
+            inputs,
             deterministic=False,
             rngs={"dropout": rng},
+            segment_ids=seg,
         )
         targets = batch[:, 1:]
         ll = optax.softmax_cross_entropy_with_integer_labels(logits, targets)
@@ -355,7 +387,9 @@ def train(
         return all_reduce_mean(ll.mean(), axis_name=dp_axis, enabled=dp_enabled)
 
     def eval_loss_fn(params, batch):
-        logits = model.apply({"params": params}, batch[:, :-1], deterministic=True)
+        inputs = batch[:, :-1]
+        seg = _doc_segments(inputs, bos_id) if document_masking else None
+        logits = model.apply({"params": params}, inputs, deterministic=True, segment_ids=seg)
         targets = batch[:, 1:]
         ll = optax.softmax_cross_entropy_with_integer_labels(logits, targets)
         return all_reduce_mean(ll.mean(), axis_name=dp_axis, enabled=dp_enabled)
@@ -531,6 +565,18 @@ def train(
         run.log_metric("eta_seconds_estimate", eta_seconds, step=0)
         # Reproducibility contract (roadmap §5): the exact config and the corpus
         # datasheet travel with the run, not just the flattened param table.
+
+        # Optional training diagnostics (from Under the Hood Project 11):
+        # per-layer gradient norms, activation stats, spike/NaN detection.
+        diagnostics = None
+        diag_every = int(tcfg.get("diagnostics_every", 0))
+        if diag_every and not (smoke or overfit_batch):
+            from adhan_slm.training.debug_diagnostics import TrainingDiagnostics
+
+            diagnostics = TrainingDiagnostics(
+                model=model, log_every=diag_every, log_dir="logs/diagnostics"
+            )
+
         for artifact in _run_artifacts(config_path, cfg):
             try:
                 run.log_artifact(str(artifact), artifact_path="config")
@@ -633,6 +679,13 @@ def train(
             is_last = step == updates - 1
             if (step + 1) % log_every == 0 or is_last:
                 _flush(step)
+                if diagnostics is not None:
+                    lr = float(sched(max(0, step - schedule_base)))
+                    diagnostics.maybe_log(state, step, last_train_loss, lr=lr)
+                    for spike in diagnostics.detect_spikes():
+                        logger.warning("gradient spike: %s", spike)
+                    for nan_issue in diagnostics.detect_nans():
+                        logger.warning("NaN/Inf detected: %s", nan_issue)
                 pending_losses, pending_steps = [], []
                 window_start = time.perf_counter()
 
