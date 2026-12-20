@@ -131,6 +131,20 @@ try:
         var = jnp.mean(jnp.square(x), axis=-1, keepdims=True)
         return x * jax.lax.rsqrt(var + eps) * weight
 
+    def segment_attention_mask(segment_ids, t: int):
+        """Causal AND same-document mask ``[B, 1, T, T]`` from per-token segments.
+
+        Packed shards concatenate documents; without this mask a token can attend
+        into an unrelated document that happened to share its window. The mask is
+        built from a BOS-derived segment id (see ``data.packing``).
+        """
+        seg = jnp.asarray(segment_ids)
+        if seg.ndim == 1:
+            seg = seg[None, :]
+        same = seg[:, :, None] == seg[:, None, :]  # [B, T, T]
+        causal = jnp.tril(jnp.ones((t, t), dtype=bool))[None, :, :]
+        return jnp.logical_and(same, causal)[:, None, :, :]
+
     def _rope(x, theta, offset=0):
         # x: [B, T, H, Dh] — angle broadcasts over the T axis (axis=1).
         # ``offset`` is the absolute position of the first token in ``x``; it is 0
@@ -247,11 +261,15 @@ try:
                     att = jnp.where(attn_mask, att, -1e9)
                     att = jax.nn.softmax(att, axis=-1)
                     o = (att @ vT).transpose(0, 2, 1, 3)
-            elif _HAS_FUSED_ATTN:
+            elif _HAS_FUSED_ATTN and mask is None:
                 o = jax.nn.dot_product_attention(
                     q, k_full, v_full, is_causal=True, implementation=None
                 )
             else:
+                # Explicit-mask path: document boundaries ([B,1,T,T] causal AND
+                # same-segment). We do not pass this to dot_product_attention,
+                # whose boolean-mask reshaping is implementation-specific; the
+                # manual path is correct on every backend.
                 qT, kT, vT = (a.transpose(0, 2, 1, 3) for a in (q, k_full, v_full))
                 att = (qT @ kT.transpose(0, 1, 3, 2)) / jnp.sqrt(dh)
                 att = jnp.where(mask, att, -1e9)
@@ -320,6 +338,7 @@ try:
             cache: list | None = None,
             offset: int = 0,
             return_cache: bool = False,
+            segment_ids: jax.Array | None = None,
         ):
             """Logits ``[B, T, vocab]``.
 
@@ -370,8 +389,14 @@ try:
                 cond = (weights @ tinai_emb) * gate  # [B, T, d_model], fp32
                 x = x + cond.astype(dt)
             # Fused attention takes is_causal=True and never materializes a mask;
-            # only build the O(T^2) boolean array for the XLA fallback path.
-            mask = None if _HAS_FUSED_ATTN else jnp.tril(jnp.ones((t, t), dtype=bool))[None, None]
+            # only build the O(T^2) boolean array for the XLA fallback path or when
+            # document boundaries are supplied (segment_ids).
+            if segment_ids is None:
+                mask = (
+                    None if _HAS_FUSED_ATTN else jnp.tril(jnp.ones((t, t), dtype=bool))[None, None]
+                )
+            else:
+                mask = segment_attention_mask(segment_ids, t)
 
             new_cache = [] if return_cache else None
             # On prefill (cache is None but return_cache is set) allocate the
