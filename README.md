@@ -32,6 +32,8 @@ tok/akshara), and Swaram's 0.527 is essentially tied with Sarvam-1's 0.538
 - **No GPU required:** [`docs/training/CPU_TRAINING.md`](docs/training/CPU_TRAINING.md) · free T4: [`docs/training/COLAB_T4.md`](docs/training/COLAB_T4.md)
 - **Languages:** [`lang/README.md`](lang/README.md) (Tamil flagship, English bridge, Dravidian and Indo-Aryan next)
 
+[Contributor setup and checks](CONTRIBUTING.md)
+
 ## Install
 
 ```bash
