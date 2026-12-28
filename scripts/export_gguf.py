@@ -152,8 +152,8 @@ def export_jax_to_hf(
     LOG("Note: Adhan uses a fused qkv kernel. Split along the last axis into")
     LOG("      [n_heads*dh, n_kv_heads*dh, n_kv_heads*dh] for q, k, v.")
     LOG("")
-    LOG("The full weight-copy implementation is TODO:")
-    LOG("  https://github.com/yazhi-lem/adhan/issues/TODO")
+    LOG("The full weight-copy implementation is TODO. Open issues:")
+    LOG("  https://github.com/yazhi-lem/adhan/issues")
     LOG("")
     LOG("Config written to %s/config.json", output_dir)
 
