@@ -1,0 +1,5 @@
+Package {
+    name: "swaram"
+    version: "0.0.1"
+    entry: "swaram.main"
+}

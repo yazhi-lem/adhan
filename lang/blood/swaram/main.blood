@@ -1,0 +1,364 @@
+/// Lab port of the inference path of `adhan_slm.tokenizer.swaram_tokenizer.SwaramTokenizer`.
+/// Python is the reference and the production tokenizer; see README.md.
+namespace swaram
+
+const MARK: str = "▁"
+const SPECIALS: str = "<pad> <bos> <eos> <mask>"
+
+pub struct Tokenizer {
+    vocab: Map<str, u64>,
+    inv: Map<u64, str>,
+    ranks: Map<str, Map<str, u64>>,
+    bytes: Vec<u64>,
+    byte_of: Map<str, u8>,
+}
+
+/// The line breaks of Python's `str.splitlines` (`\r\n` yields an empty line, which has no tab).
+fn is_break(c: u32) -> bool {
+    (c >= 10 && c <= 13) || (c >= 28 && c <= 30) || c == 133 || c == 8232 || c == 8233
+}
+
+fn lines_of(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let line = ""
+    for c in text.trim().chars() {
+        if is_break(c) {
+            out.push(move line)
+            line = ""
+        } else {
+            std.text.push_char(mut line, c)
+        }
+    }
+    out.push(move line)
+    out
+}
+
+pub fn Tokenizer.load(vocab_json: str, merges_txt: str) -> Tokenizer fails { std.json.Bad } {
+    let vocab: Map<str, u64> = std.json.decode<Map<str, u64>>(vocab_json)?
+    let inv: Map<u64, str> = Map.new()
+    for t in vocab.keys_view() {
+        inv.insert(vocab.get(t) ?? 0, t.clone())
+    }
+    let ranks: Map<str, Map<str, u64>> = Map.new()
+    let rank: u64 = 0
+    for line in lines_of(merges_txt) {
+        if line.contains("\t") {
+            let tab = line.find("\t") ?? 0
+            let va: view str = line[0..tab]
+            let vb: view str = line[tab + 1..line.len()]
+            let a = va.to_owned()
+            let inner = ranks.remove(a) ?? Map.new()
+            inner.insert(vb.to_owned(), rank)
+            ranks.insert(move a, move inner)
+            rank += 1
+        }
+    }
+    let bytes: Vec<u64> = []
+    let byte_of: Map<str, u8> = Map.new()
+    let hex = "0123456789ABCDEF"
+    for i in 0u64..256u64 {
+        let name: str = "<0x${hex[i / 16..i / 16 + 1]}${hex[i % 16..i % 16 + 1]}>"
+        if vocab.lookup(name) is .Some(id) {
+            bytes.push(id)
+        }
+        byte_of.insert(move name, i.to_u8())
+    }
+    Tokenizer { vocab, inv, ranks, bytes, byte_of }
+}
+
+fn decompose_into(c: std.text.Char, mut out: Vec<std.text.Char>) {
+    match std.text.decompose(c) {
+        .None => out.push(c),
+        .Some(.Single(a)) => decompose_into(a, mut out),
+        .Some(.Pair(a, b)) => {
+            decompose_into(a, mut out)
+            decompose_into(b, mut out)
+        },
+    }
+}
+
+/// NFC (UAX #15) from the std primitives; std has no one-call normaliser.
+fn nfc(text: str) -> Vec<std.text.Char> {
+    let d: Vec<std.text.Char> = []
+    for c in text.chars() {
+        decompose_into(c, mut d)
+    }
+    // Canonical ordering: stable insertion sort of non-starters by combining class.
+    for i in 1u64..std.num.max(d.len(), 1) {
+        let j = i
+        while j > 0 && i < d.len() {
+            let here = std.text.combining_class(d[j])
+            if here == 0 || std.text.combining_class(d[j - 1]) <= here {
+                break
+            }
+            let tmp = d[j]
+            d[j] = d[j - 1]
+            d[j - 1] = tmp
+            j -= 1
+        }
+    }
+    let out: Vec<std.text.Char> = []
+    let starter: u64 = 0
+    let last: u8 = 0
+    for c in d {
+        let ccc = std.text.combining_class(c)
+        if !out.is_empty() && std.text.combining_class(out[starter]) == 0 && (starter + 1 == out.len() || last < ccc) {
+            if std.text.compose(out[starter], c) is .Some(joined) {
+                out[starter] = joined
+                continue
+            }
+        }
+        if ccc == 0 {
+            starter = out.len()
+        }
+        last = ccc
+        out.push(c)
+    }
+    out
+}
+
+/// Python's general category L* or M*. Std has no category query, so take Alphabetic and drop
+/// the letter-like numbers (Nl) and symbols (So) that carry that property.
+fn takes_marks(c: std.text.Char) -> bool {
+    if c == 0x200C || c == 0x200D || std.text.mark_kind(c).is_some() {
+        return true
+    }
+    let number = (c >= 0x16EE && c <= 0x16F0) || (c >= 0x2160 && c <= 0x2182) || (c >= 0x2185 && c <= 0x2188) || c == 0x3007 || (c >= 0x3021 && c <= 0x3029) || (c >= 0x3038 && c <= 0x303A) || (c >= 0xA6E6 && c <= 0xA6EF) || (c >= 0x10140 && c <= 0x10174) || c == 0x10341 || c == 0x1034A || (c >= 0x103D1 && c <= 0x103D5) || (c >= 0x12400 && c <= 0x1246E)
+    let symbol = (c >= 0x24B6 && c <= 0x24E9) || (c >= 0x1F130 && c <= 0x1F189)
+    std.text.is_alphabetic(c) && !number && !symbol
+}
+
+/// Joiners, Vedic and Devanagari Extended marks, and the Tamil combining marks.
+fn attaches(c: u32) -> bool {
+    c == 0x200C || c == 0x200D || (c >= 0x1CD0 && c <= 0x1CFF) || (c >= 0xA8E0 && c <= 0xA8FF) || c == 0x0B82 || c == 0x0BBC || (c >= 0x0BBE && c <= 0x0BCD) || c == 0x0BD7
+}
+
+pub fn segment(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let piece = ""
+    let open = false // the piece ends in a letter or mark
+    for c in nfc(text) {
+        if open && attaches(c) {
+            std.text.push_char(mut piece, c)
+            continue
+        }
+        if !piece.is_empty() {
+            out.push(move piece)
+        }
+        piece = ""
+        std.text.push_char(mut piece, c)
+        open = takes_marks(c)
+    }
+    if !piece.is_empty() {
+        out.push(move piece)
+    }
+    out
+}
+
+fn Tokenizer.merge(t: Tokenizer, mut pieces: Vec<str>) {
+    while pieces.len() > 1 {
+        let best: u64 = std.u64.MAX
+        let at: u64 = 0
+        for i in 0u64..pieces.len() - 1 {
+            if t.ranks.get_view(pieces[i]) is .Some(inner) {
+                if inner.lookup(pieces[i + 1]) is .Some(r) {
+                    if r < best {
+                        best = r
+                        at = i
+                    }
+                }
+            }
+        }
+        if best == std.u64.MAX {
+            break
+        }
+        let right = std.Vec.remove(mut pieces, at + 1) ?? ""
+        pieces[at].push(right)
+    }
+}
+
+pub fn Tokenizer.tokenize(t: Tokenizer, text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let word: Vec<str> = []
+    for cluster in segment(text) {
+        let piece: str = if cluster == " " { MARK.clone() } else { cluster.clone() }
+        if piece == MARK {
+            t.merge(mut word)
+            for p in move word {
+                out.push(move p)
+            }
+            word = []
+        }
+        word.push(move piece)
+    }
+    t.merge(mut word)
+    for p in move word {
+        out.push(move p)
+    }
+    out
+}
+
+fn Tokenizer.id(t: Tokenizer, token: str) -> u64 {
+    t.vocab.lookup(token) ?? t.vocab.lookup("<unk>") ?? 0
+}
+
+pub fn Tokenizer.encode(t: Tokenizer, text: str, special: bool) -> Vec<u64> {
+    let ids: Vec<u64> = []
+    if special {
+        ids.push(t.id("<bos>"))
+    }
+    for p in t.tokenize(text) {
+        if t.vocab.lookup(p) is .Some(id) {
+            ids.push(id)
+        } else if t.bytes.len() == 256 {
+            for i in 0u64..p.len() {
+                ids.push(t.bytes[p.byte(i).to_u64()])
+            }
+        } else {
+            ids.push(t.id("<unk>"))
+        }
+    }
+    if special {
+        ids.push(t.id("<eos>"))
+    }
+    ids
+}
+
+fn flush(mut pending: Vec<u8>, mut out: str) {
+    if !pending.is_empty() {
+        out.push(std.text.from_utf8_lossy(pending.view_of()))
+        pending.clear()
+    }
+}
+
+pub fn Tokenizer.decode(t: Tokenizer, ids: Vec<i64>) -> str {
+    let out = ""
+    let pending: Vec<u8> = []
+    for i in ids {
+        let token: str = if i < 0 { "<unk>" } else { t.inv.lookup(i.to_u64()) ?? "<unk>" }
+        if t.byte_of.lookup(token) is .Some(b) {
+            pending.push(b)
+            continue
+        }
+        flush(mut pending, mut out)
+        if !SPECIALS.split(" ").contains(token) {
+            out.push(token)
+        }
+    }
+    flush(mut pending, mut out)
+    out.replace(MARK, " ")
+}
+
+@derive(std.Json)
+struct Encoded {
+    ids: Vec<u64>,
+    text: str,
+}
+
+@derive(std.Json)
+struct Decoded {
+    text: str,
+}
+
+@derive(std.Json)
+struct Rejected {
+    error: str,
+}
+
+fn signed(ids: Vec<u64>) -> Vec<i64> {
+    let out: Vec<i64> = []
+    for i in ids {
+        out.push(i.to_i64())
+    }
+    out
+}
+
+/// The code unit of a `\uXXXX` escape starting at byte `at`, or 0 if there is none.
+fn escape_at(line: str, at: u64) -> u32 {
+    if at + 6 > line.len() || line.byte(at) != '\\' || line.byte(at + 1) != 'u' {
+        return 0
+    }
+    let value: u32 = 0
+    for i in at + 2..at + 6 {
+        let b = line.byte(i).to_u64().to_u32()
+        value = value * 16 + if b <= 57 { b - 48 } else { (b | 32) - 87 }
+    }
+    value
+}
+
+/// `std.json` turns a lone surrogate escape into U+FFFD; the Python reference refuses it.
+fn lone_surrogate(line: str) -> bool {
+    let i: u64 = 0
+    while i < line.len() {
+        if line.byte(i) != '\\' {
+            i += 1
+            continue
+        }
+        let unit = escape_at(line, i)
+        if unit >= 0xD800 && unit <= 0xDFFF {
+            let next = escape_at(line, i + 6)
+            if unit >= 0xDC00 || next < 0xDC00 || next > 0xDFFF {
+                return true
+            }
+            i += 12
+        } else {
+            i += 2
+        }
+    }
+    false
+}
+
+/// One request per line: a JSON string is encoded (and decoded back), a JSON array is decoded.
+fn answer(t: Tokenizer, line: str, special: bool) -> str {
+    if lone_surrogate(line) {
+        return std.json.encode(Rejected { error: "invalid input" })
+    }
+    try {
+        if line.starts_with("[") {
+            std.json.encode(Decoded { text: t.decode(std.json.decode<Vec<i64>>(line)?) })
+        } else {
+            let ids = t.encode(std.json.decode<str>(line)?, special)
+            let text = t.decode(signed(ids))
+            std.json.encode(Encoded { ids, text })
+        }
+    } catch {
+        std.json.Bad { .. } => std.json.encode(Rejected { error: "invalid input" }),
+    }
+}
+
+/// `swaram run|special|bench VOCAB MERGES` with requests on stdin.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let args = std.os.args()
+    if args.len() != 3 {
+        std.sys.Stdio.eprintln("usage: swaram run|special|bench VOCAB_JSON MERGES_TXT")
+        return 2
+    }
+    let t = Tokenizer.load(std.sys.Fs.read_text(args[1])?, std.sys.Fs.read_text(args[2])?)?
+    let input = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+    if args[0] == "bench" {
+        // Times encoding only: load and input parsing are outside the timer.
+        let texts: Vec<str> = []
+        for line in input.lines() {
+            texts.push(std.json.decode<str>(line)?)
+        }
+        let timer = std.time.Timer.start()
+        let n: u64 = 0
+        for text in texts {
+            n += t.encode(text, false).len()
+        }
+        let ns = timer.elapsed_ns()
+        std.sys.Stdio.write_out("$ns $n\n")?
+    } else {
+        let out = ""
+        for line in input.lines() {
+            out.push(answer(t, line, args[0] == "special"))
+            out.push("\n")
+        }
+        std.sys.Stdio.write_out(out)?
+    }
+    0
+}
+
+test "two-part vowel signs compose" {
+    assert segment("க\u{0BC6}\u{0BBE}") == segment("கொ")
+}
