@@ -3,7 +3,7 @@
 **Date:** 2026-11-03
 **Model:** [`google/muril-base-cased`](https://huggingface.co/google/muril-base-cased) @ `afd9f36c7923d54e97903922ff1b260d091d202f`
 **Probe:** `scripts/probe_muril.py` · **Raw result:** [`muril_probe.json`](muril_probe.json)
-**Related:** `docs/adr/0001-kutty-v1.md` · `docs/reports/n3_tanglish_source_scope.md`
+**Related:** `docs/reports/n3_tanglish_source_scope.md`
 
 ---
 
@@ -32,7 +32,7 @@ encoder: classification, tagging, retrieval, sentence representation.
 - 237M encoder parameters with no vocabulary/tokenizer alignment to Swaram;
 - Apache-2.0 is fine, but the licence does not create a decoder.
 
-**Decision impact:** none on `D1`. The recommendation in `docs/adr/0001-kutty-v1.md`
+**Decision impact:** none on `D1`. The earlier base recommendation (removed with the superseded Kutty docs)
 still holds — Kutty v1 is a fine-tune of an open **decoder** base (option c), keeping
 `adhan-nano` + Swaram as the research artifact. MuRIL is an **auxiliary encoder**, not a
 candidate product base.

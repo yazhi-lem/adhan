@@ -3,7 +3,7 @@
 **Date:** 2026-11-05 · **Status:** reading + local measurement, not a bake-off
 **Sources:** model card `murai-labs/agaram-2.5b-instruct` (fetched 5 Nov), arXiv:2610.18420 abstract,
 local GGUF `agaram-2.5b-instruct-Q4_K_M`, our own harness runs below
-**Related:** [`base_decision_2026-11-03.md`](base_decision_2026-11-03.md) · [`base_bakeoff_qwen3.md`](base_bakeoff_qwen3.md)
+**Related:** [`base_bakeoff_qwen3.md`](base_bakeoff_qwen3.md)
 · [`ab_swaram_vs_bpe.md`](ab_swaram_vs_bpe.md) · [`bases_tokenizer_bench.md`](bases_tokenizer_bench.md)
 
 ---
