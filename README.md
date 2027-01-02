@@ -4,19 +4,11 @@ Tamil-first SLM: data, tokenization, training and evaluation.
 
 Current state and the docs map live in [`docs/README.md`](./docs/README.md). Retired plans are summarised in [`archives/`](./archives); the old `factory/` status files were removed on 2026-11-21.
 
-Adhan has **two tracks**, and they are not the same product.
+Adhan's current direction is the **Yazhi (`yzh`) harness** and **data collection for the pure-Tamil model and voice model**.
 
-**Product — Kutty.** Since 3 Nov 2026 the product base is a fine-tune of
-**`Qwen/Qwen3-1.7B-Base`** (Apache-2.0), with **`sarvamai/sarvam-m` 24B** (Apache-2.0) as the
-distillation teacher. The first product release is due 26 Dec 2026. The record is
-[`docs/reports/base_decision_2026-11-03.md`](docs/reports/base_decision_2026-11-03.md) and
-[`docs/adr/0001-kutty-v1.md`](docs/adr/0001-kutty-v1.md).
+**Yazhi harness.** Adhan is the harness's worker (`HARNESS_WORKER=adhan`); the `yzh` harness lives in `yazhi-api` and voice stages run inside it. See [`docs/voice/INDIC_VOICE_PLAN.md`](docs/voice/INDIC_VOICE_PLAN.md), [`docs/strategy/ADHAN_FUSION.md`](docs/strategy/ADHAN_FUSION.md) and [`docs/strategy/PURE_AND_FAST_E2E.md`](docs/strategy/PURE_AND_FAST_E2E.md). The earlier **Kutty** Qwen3-1.7B fine-tune plan was superseded on 9 Nov 2026 ([`docs/strategy/KUTTY_FAST_PATH.md`](docs/strategy/KUTTY_FAST_PATH.md) is historical, not current work).
 
-**Research — Swaram and `adhan-nano`.** The from-scratch, pure-Tamil model where the akshara
-(உயிர்–மெய் / *swaram*) is the atomic token and the modelling is agglutination-aware;
-training is JAX/Flax with MLflow tracking. This is the tokenizer and ablation study, **not the
-product base**: `adhan-nano` is 14.5M params at 1.820 bits/akshara, and its generations are not
-yet coherent Tamil.
+**Pure-Tamil model and voice data.** Swaram and `adhan-nano` remain the measured research track where the akshara (உயிர்–மெய் / *swaram*) is the atomic token and modelling is agglutination-aware; training is JAX/Flax with MLflow tracking. `adhan-nano` is 14.5M params at 1.820 bits/akshara and its generations are not yet coherent Tamil. Data collection for the pure-Tamil model and voice model follows the licence/consent and F0–F5 gates in [`docs/voice/FOUNDATIONS.md`](docs/voice/FOUNDATIONS.md) before any training run.
 
 The research track is real and measured, but read it honestly. English-centric GPT-4
 tokenization spends **4.21×** the tokens on the same Tamil text
