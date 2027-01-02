@@ -2,7 +2,7 @@
 
 Tamil-first SLM: data, tokenization, training and evaluation.
 
-Current state and the docs map live in [`docs/README.md`](./docs/README.md). Retired plans are summarised in [`archives/`](./archives); the old `factory/` status files were removed on 2026-11-21.
+Current state and the docs map live in [`docs/README.md`](./docs/README.md).
 
 Adhan's current direction is the **Yazhi (`yzh`) harness** and **data collection for the pure-Tamil model and voice model**.
 

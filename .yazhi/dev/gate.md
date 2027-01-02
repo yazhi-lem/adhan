@@ -2,6 +2,8 @@
 
 Status: current · Verified: 2027-01-02 against `main`
 
+Run `./check.sh` from the repo root for the unified local gate (same interface across Yazhi repos: `--quick`, `--only id,id`, `--skip id,id`, `--list-gates`, `--help`; logs in `.check/logs/`). Raw commands below.
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,jax,tamil-nlp]"

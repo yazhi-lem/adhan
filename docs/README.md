@@ -16,4 +16,4 @@ Status: current · Owner: Arivu · Verified: 2026-12-02 against `main`
 | [`research/`](research) | [Open-source Tamil/Indic radar, 30 projects + 3 deep-dives + plan review](research/OPEN_SOURCE_RADAR_2026-12.md) |
 | [`reports/`](reports) | Generated eval reports (JSON) |
 
-Current state: [`../README.md`](../README.md). Repo-local skills: [`../skills/README.md`](../skills/README.md). Retired plans: [`../archives/`](../archives); the old `factory/` and `ROADMAP_JAX_SLM.md` were removed on 2026-11-21.
+Current state: [`../README.md`](../README.md). Repo-local skills: [`../skills/README.md`](../skills/README.md).

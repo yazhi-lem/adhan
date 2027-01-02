@@ -321,7 +321,7 @@ parenthesisation, not from these changes.
 
 ## Next Steps
 
-Tracked in [`../factory/NEXT.md`](../factory/NEXT.md) as K11–K13, not committed this iteration.
+Tracked as K11–K13; not committed this iteration.
 
 | # | Work | Factory ID |
 |---|------|-----------|

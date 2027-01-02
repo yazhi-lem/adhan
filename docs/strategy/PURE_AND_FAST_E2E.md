@@ -12,7 +12,7 @@ and **fast** — each defined as a measured gate rather than an adjective.
 > — it must never be a second vocabulary.
 
 Read with: [`ADHAN_FUSION.md`](ADHAN_FUSION.md) · [`MULTILINGUAL_SCOPE.md`](MULTILINGUAL_SCOPE.md) ·
-[`CURRENT.md`](../../factory/CURRENT.md) · [`OPEN_SOURCE_RADAR_2026-12.md`](../research/OPEN_SOURCE_RADAR_2026-12.md).
+[`OPEN_SOURCE_RADAR_2026-12.md`](../research/OPEN_SOURCE_RADAR_2026-12.md).
 
 ---
 
