@@ -25,7 +25,7 @@ shard set for fast iteration.
 Two facts drive everything below:
 
 1. **Fertility < 1 token per akshara.** A byte-level BPE spends ~1.39 tokens per
-   akshara on Tamil (archived Thirukkural benchmark, `archives/2026-10-27-docs-digest.md` §4). At 0.30–0.37 we encode the same
+   akshara on Tamil (archived Thirukkural benchmark, git history §4). At 0.30–0.37 we encode the same
    text in **roughly a quarter to a third of the tokens**, so every context window,
    every KV-cache byte and every training step buys 3–4× more Tamil.
 2. **Morphology is a dial, not a constant.** The guard moved boundary agreement

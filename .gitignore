@@ -73,3 +73,6 @@ models/**/checkpoint-*/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 mlruns.legacy-pre-sqlite/
+
+# local check.sh logs and throwaway envs
+.check/

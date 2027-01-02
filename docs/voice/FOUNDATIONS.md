@@ -1,6 +1,6 @@
 # Foundations before training — the gate checklist
 
-Status: proposed · Owner: Arivu (contracts) + Vajra (seams) + Kaaval (F0) · Verified: 2026-12-03
+Status: proposed · Owner: Arivu (contracts) + maintainers (seams) + Kaaval (F0) · Verified: 2026-12-03
 
 Rule: **no training run starts — text or speech — until F0–F5 are green.** F6–F7 land during S2.
 A foundation is green when the done condition is a command whose output someone else can re-run,

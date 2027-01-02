@@ -2,8 +2,7 @@
 
 **Date:** 2026-12-08 · **Scope:** desk research against live GitHub/HF metadata and READMEs
 (not hands-on execution of each repo) · **Question:** what should Adhan learn, and what in
-[`factory/CURRENT.md`](../../factory/CURRENT.md), [`NEXT.md`](../../factory/NEXT.md),
-[`RUNWAY.md`](../../factory/RUNWAY.md) and [`ADHAN_FUSION.md`](../strategy/ADHAN_FUSION.md)
+[`ADHAN_FUSION.md`](../strategy/ADHAN_FUSION.md)
 survives contact with the field?
 
 > Star counts and licences were fetched from the GitHub API on 2026-12-08 and will drift.

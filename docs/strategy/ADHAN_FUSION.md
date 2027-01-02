@@ -1,7 +1,6 @@
 # Adhan Fusion — the vocabulary is the alphabet; merges move into the model
 
-**2026-11-09.** This replaces the Kutty plan (a Qwen3-1.7B fine-tune, recorded in
-[`KUTTY_FAST_PATH.md`](KUTTY_FAST_PATH.md), now superseded). Adhan Fusion is not a
+**2026-11-09.** This replaces the Kutty plan (a Qwen3-1.7B fine-tune, removed from current docs; git history keeps it). Adhan Fusion is not a
 fine-tune of anybody's checkpoint and it has no tokenizer artifact to freeze.
 
 ## The one-sentence design

@@ -2,11 +2,11 @@
 
 Tamil-first SLM: data, tokenization, training and evaluation.
 
-Current state and the docs map live in [`docs/README.md`](./docs/README.md). Retired plans are summarised in [`archives/`](./archives); the old `factory/` status files were removed on 2026-11-21.
+Current state and the docs map live in [`docs/README.md`](./docs/README.md).
 
 Adhan's current direction is the **Yazhi (`yzh`) harness** and **data collection for the pure-Tamil model and voice model**.
 
-**Yazhi harness.** Adhan is the harness's worker (`HARNESS_WORKER=adhan`); the `yzh` harness lives in `yazhi-api` and voice stages run inside it. See [`docs/voice/INDIC_VOICE_PLAN.md`](docs/voice/INDIC_VOICE_PLAN.md), [`docs/strategy/ADHAN_FUSION.md`](docs/strategy/ADHAN_FUSION.md) and [`docs/strategy/PURE_AND_FAST_E2E.md`](docs/strategy/PURE_AND_FAST_E2E.md). The earlier **Kutty** Qwen3-1.7B fine-tune plan was superseded on 9 Nov 2026 ([`docs/strategy/KUTTY_FAST_PATH.md`](docs/strategy/KUTTY_FAST_PATH.md) is historical, not current work).
+**Yazhi harness.** Adhan is the harness's worker (`HARNESS_WORKER=adhan`); the `yzh` harness lives in `yazhi-api` and voice stages run inside it. See [`docs/voice/INDIC_VOICE_PLAN.md`](docs/voice/INDIC_VOICE_PLAN.md), [`docs/strategy/ADHAN_FUSION.md`](docs/strategy/ADHAN_FUSION.md) and [`docs/strategy/PURE_AND_FAST_E2E.md`](docs/strategy/PURE_AND_FAST_E2E.md). The earlier **Kutty** Qwen3-1.7B fine-tune plan was superseded on 9 Nov 2026 and removed from current docs; git history keeps the record.
 
 **Pure-Tamil model and voice data.** Swaram and `adhan-nano` remain the measured research track where the akshara (உயிர்–மெய் / *swaram*) is the atomic token and modelling is agglutination-aware; training is JAX/Flax with MLflow tracking. `adhan-nano` is 14.5M params at 1.820 bits/akshara and its generations are not yet coherent Tamil. Data collection for the pure-Tamil model and voice model follows the licence/consent and F0–F5 gates in [`docs/voice/FOUNDATIONS.md`](docs/voice/FOUNDATIONS.md) before any training run.
 
