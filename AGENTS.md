@@ -8,15 +8,17 @@ Scope: the agent and developer harness for changing `adhan`. Read this before th
 
 1. [`YAZHI.md`](./YAZHI.md) — identity: vision, mission, ownership, contribution, final goals.
 2. [`.yazhi/README.md`](./.yazhi/README.md) — repo-specific agent map; `.yazhi/STRUCTURE.md` is the layout standard.
-3. [`README.md`](./README.md) — the two tracks, install, CLI.
+3. [`README.md`](./README.md) — current direction, install and CLI.
 4. [`docs/README.md`](./docs/README.md) — current doc index; retired plans live in [`archives/`](./archives).
 5. [`docs/DEV.md`](./docs/DEV.md) — command sequence, purity gates, tokenizer rules.
-6. [`docs/behaviour/CAPABILITIES.md`](./docs/behaviour/CAPABILITIES.md) — capabilities and ship bars.
-7. [`skills/README.md`](./skills/README.md) — repo-local skills (currently a pointer to shared `yazhi-skills`).
+6. [`docs/strategy/ADHAN_FUSION.md`](./docs/strategy/ADHAN_FUSION.md) and [`docs/strategy/PURE_AND_FAST_E2E.md`](./docs/strategy/PURE_AND_FAST_E2E.md) — pure-Tamil model architecture and purity/speed gates.
+7. [`docs/voice/INDIC_VOICE_PLAN.md`](./docs/voice/INDIC_VOICE_PLAN.md) and [`docs/voice/FOUNDATIONS.md`](./docs/voice/FOUNDATIONS.md) — voice model plan and F0–F5 foundations gate before any training.
+8. [`docs/behaviour/CAPABILITIES.md`](./docs/behaviour/CAPABILITIES.md) — capabilities and ship bars.
+9. [`skills/README.md`](./skills/README.md) — repo-local skills (currently a pointer to shared `yazhi-skills`).
 
 ## Hard rules
 
-1. **Two tracks are not one product.** Product is **Kutty** (`Qwen/Qwen3-1.7B-Base` fine-tune); **Swaram / `adhan-nano`** is the research track. Never present research numbers as product claims or vice versa.
+1. **Kutty is superseded; do not treat it as current work.** The Qwen3-1.7B fine-tune plan was replaced on 9 Nov 2026 (`docs/strategy/KUTTY_FAST_PATH.md` is historical). Current direction is the **Yazhi (`yzh`) harness** (Adhan is the harness worker, `HARNESS_WORKER=adhan`) and **data collection for the pure-Tamil model and voice model** (`docs/strategy/ADHAN_FUSION.md`, `docs/strategy/PURE_AND_FAST_E2E.md`, `docs/voice/INDIC_VOICE_PLAN.md`). Never reintroduce a borrowed checkpoint or tokenizer as the product path.
 2. **No claim without a source or an eval.** Cite `docs/reports/`, the datasheet, or a reproducible eval command. If a number is not measured, say "I don't know" (`docs/DEV.md`).
 3. **One segmenter.** Every tokenizer path calls `src/adhan_slm/common/scripts.py`; do not add a second segmenter or a duplicate letter table (`docs/DEV.md`).
 4. **Do not silently re-tokenize packed shards** or reuse vocabularies built before 9 Nov 2026; regenerate the vocab and record removed-doc counts in the shard `datasheet.json` (`docs/DEV.md`).
@@ -34,6 +36,8 @@ Scope: the agent and developer harness for changing `adhan`. Read this before th
 | `data/` | Raw, intermediate and final corpus, eval data |
 | `benchmarks/`, `eval_manifests/` | Benchmark fixtures and manifests |
 | `docs/` | Doc index, `DEV.md`, ADRs, reports, behaviour, training, tokenizer |
+| `docs/strategy/` | Current direction: Adhan Fusion, pure & fast plan, superseded Kutty record |
+| `docs/voice/` | Voice model plan, foundations gate (F0–F5) and licence register |
 | `skills/` | Repo-local skills directory |
 | `archives/` | Retired plans; do not relink as current |
 

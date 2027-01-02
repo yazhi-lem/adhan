@@ -20,8 +20,12 @@ No repo-local `.yazhi/skills/<name>/SKILL.md` files yet; shared `yazhi-skills` o
 
 | Doc | Why it matters |
 |---|---|
-| [`../README.md`](../README.md) | Two tracks, install and CLI |
+| [`../README.md`](../README.md) | Current direction, install and CLI |
 | [`../docs/README.md`](../docs/README.md) | Current doc index and folder map |
+| [`../docs/strategy/ADHAN_FUSION.md`](../docs/strategy/ADHAN_FUSION.md) | Pure-Tamil model design; supersedes the Kutty plan |
+| [`../docs/strategy/PURE_AND_FAST_E2E.md`](../docs/strategy/PURE_AND_FAST_E2E.md) | Production plan and P1–P6 / F1–F6 gates |
+| [`../docs/voice/INDIC_VOICE_PLAN.md`](../docs/voice/INDIC_VOICE_PLAN.md) | Voice model plan inside the `yzh` harness |
+| [`../docs/voice/FOUNDATIONS.md`](../docs/voice/FOUNDATIONS.md) | F0–F5 consent/licence/contract gate before training |
 | [`../docs/DEV.md`](../docs/DEV.md) | Commands, purity gates, tokenizer rules |
 | [`../skills/README.md`](../skills/README.md) | Repo-local skills pointer |
 
