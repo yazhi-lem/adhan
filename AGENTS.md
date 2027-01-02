@@ -6,11 +6,13 @@ Scope: the agent and developer harness for changing `adhan`. Read this before th
 
 ## Read order
 
-1. [`README.md`](./README.md) — the two tracks, install, CLI.
-2. [`docs/README.md`](./docs/README.md) — current doc index; retired plans live in [`archives/`](./archives).
-3. [`docs/DEV.md`](./docs/DEV.md) — command sequence, purity gates, tokenizer rules.
-4. [`docs/behaviour/CAPABILITIES.md`](./docs/behaviour/CAPABILITIES.md) — capabilities and ship bars.
-5. [`skills/README.md`](./skills/README.md) — repo-local skills (currently a pointer to shared `yazhi-skills`).
+1. [`YAZHI.md`](./YAZHI.md) — identity: vision, mission, ownership, contribution, final goals.
+2. [`.yazhi/README.md`](./.yazhi/README.md) — repo-specific agent map; `.yazhi/STRUCTURE.md` is the layout standard.
+3. [`README.md`](./README.md) — the two tracks, install, CLI.
+4. [`docs/README.md`](./docs/README.md) — current doc index; retired plans live in [`archives/`](./archives).
+5. [`docs/DEV.md`](./docs/DEV.md) — command sequence, purity gates, tokenizer rules.
+6. [`docs/behaviour/CAPABILITIES.md`](./docs/behaviour/CAPABILITIES.md) — capabilities and ship bars.
+7. [`skills/README.md`](./skills/README.md) — repo-local skills (currently a pointer to shared `yazhi-skills`).
 
 ## Hard rules
 
