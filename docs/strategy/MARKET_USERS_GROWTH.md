@@ -162,7 +162,7 @@ put in a clinic.
 2. Arivu: the Swaram token measurement that replaces the provisional ~2.5× Tamil token estimate in
    `pack.json` — a wrong number is paid silently in latency.
 3. Kaaval: F0 consent ledger green before the first in-house recording.
-4. Vajra: upstream-vs-fork decided for the Tamil EVA extension before the first published number.
+4. Maintainers: upstream-vs-fork decided for the Tamil EVA extension before the first published number.
 5. Twenty interviews across segments 1, 2, 4 — with the *workaround* as the question, not the product.
 
 ---

@@ -263,7 +263,7 @@ A stage with no story is a plan nobody owns; a story with no stage is work with 
 
 Two read-only reviews ran against the first draft of this plan; both changed it.
 
-**Vajra (architecture).** Eight findings, all accepted (finding numbers below, not foundation numbers). The
+**Architecture review.** Eight findings, all accepted (finding numbers below, not foundation numbers). The
 plan was building a parallel stack beside `yzh` (1) — fixed by §3. The normalizer was a string munger, not a
 gate (2) — now F4. It proposed a second language registry (3) — now pack data, F3. Voice stages had no token
 ceilings or truncation events (4) — now `voice_max_tokens`. ASR/TTS were pinned at call sites (5) — now
